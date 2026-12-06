@@ -1,0 +1,108 @@
+ML Engineer — CV test task
+Aerial vehicle detection · ~8 hours · thefourthlaw.ai
+
+
+Most of our work starts the same way: we have footage from a drone, nothing in it is labelled, and we need a
+detector small enough to run on the aircraft. Building the dataset is usually the hard part, not the training.
+This task is a small version of that. We want to see how you plan, label, train and measure. That matters
+more to us than the final score.
+
+THE VIDEOS
+
+
+Five Pexels clips, free to use, no attribution. Four for training, one for evaluation. If a link is dead, use a similar
+aerial clip and say so in your README.
+ROLE                       SCENE                                          LINK
+
+train A                    highway interchange                            pexels.com/video/8968356
+
+train B                    rural highway, light traffic                   pexels.com/video/5382494
+
+train C                    simple highway, top-down                       pexels.com/video/8457857
+
+train D                    urban intersection                             pexels.com/video/3405804
+
+eval                       city highway, daytime                          pexels.com/video/32179597
+
+
+W H AT T O D O
+
+
+Four steps: pull frames from the videos, label them with a model, check those labels and fix what is wrong, then
+train a detector and measure it on the held-out clip. One class is enough, call it vehicle.
+
+Labelling is where most of the work sits, but it is not the whole task. A model never labels a video cleanly, so leave
+yourself time to look at what it produced and correct it. How you do that check is a large part of what we read.
+
+THE METRICS
+
+
+We need to know how a detector behaves at different ranges, because that is what we plan around. A model that
+is strong up close and blind at 300 m is a different tool from one that is even across the board, and one averaged
+number hides that. So report each metric separately for 0–200 m and 200–400 m.
+
+Work out the distance from the box size in pixels, a known reference such as car length, and the camera FOV.
+Write down your assumptions. The numbers below are an example, replace them with yours.
+METRIC                                                                                    0–200 m                200–400 m
+
+Detection rate TP / (TP + FN)                                                                0.72                     0.41
+
+Precision TP / (TP + FP)                                                                     0.85                     0.62
+
+False alarms / min FP × 60 / N_frames                                                         1.3                         4.7
+
+Time to first detection seconds                                                               0.3                         1.8
+
+mAP@0.5 over both bands is a bonus.
+THE RULES
+
+
+     Six rules. We check every one of them. If one does not work for your setup, do something else and say why in
+     the README. We only mind if you don't tell us.
+
+
+ 1     Keep the eval clip out of every decision. Label it and measure on it, that is what it is for. But nothing about
+       your model should come from looking at those numbers: not the checkpoint you ship, not the confidence
+       threshold, not how long you train. Decide all of that on training data.
+
+ 2     Labels come from a model. Start from model output rather than annotating the videos yourself, then correct
+       what the model got wrong. That correction is part of the task. Just tell us roughly how many boxes you
+       added, removed or fixed.
+
+ 3     No ready-made aerial datasets. VisDrone, AU-AIR, UAVDT and the like are out. General pretrained weights
+       are fine: COCO, ImageNet, open-vocabulary detectors.
+
+ 4     Both distance bands need data. If the eval clip has no vehicles at 200–400 m, add another clip and say
+       which one. We cannot read a band that has nothing in it.
+
+ 5     The detector must have fewer than 500,000 parameters. It runs on a small board on the drone, so size
+       matters. Nano models are already over the limit, YOLO11n is about 2.6M, so you will need to cut one down.
+       Tell us the final count and what you changed. This is about the detector you ship, not the model you label
+       with.
+
+ 6     README: 4 pages maximum, written for a person. We read it ourselves and we have about an hour per
+       submission. Keep logs and side experiments in separate files.
+        Data    Labels   Training   Eval setup   Results   What next
+
+
+W H AT T O S E N D
+
+
+A GitHub repo (public, or private with access shared) that contains:
+
+     the code, so we can run it
+     the README from rule 6, with the metrics table
+     a few eval frames showing your predictions and the ground truth
+     a short video of the detector running on the eval clip
+     your weights, or a link to them
+
+GOOD TO KNOW
+
+
+Low numbers are fine if the pipeline is solid and the numbers are honest. We would rather see a clear negative
+result than a good one you cannot explain. Tell us what you decided not to do, and why. If you used AI, say so. We
+use it too.
+
+
+Use the 8 hours as you like: one day, or two half-days. Good luck.
+
